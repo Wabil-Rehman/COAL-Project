@@ -1,285 +1,153 @@
-ATARI BREAKOUT – 16‑bit x86 Assembly Game
+# ATARI BREAKOUT – 16-bit x86 Assembly Game
 
-<img width="595" height="273" alt="image" src="https://github.com/user-attachments/assets/5e39b848-787c-4bba-a373-d52bc5d2b374" />
+<p align="center">
+  <img src="screenshots/front.png" width="640" alt="Front screen: BREAKOUT in big rainbow letters, how to play, points guide and high score">
+</p>
 
+A fully playable Atari Breakout–style arcade game written in 16-bit x86 assembly (NASM) for MS-DOS / DOSBox.
 
+It started as a solo university project for the course COAL (Computer Organization and Assembly Language), with the goal of practicing low-level programming, hardware interaction, and game logic in pure assembly. It has since been improved with new screens, paddle angle control, and a round of bug fixes.
 
-<img width="633" height="411" alt="image" src="https://github.com/user-attachments/assets/8ee2274c-6db6-47d1-a345-9940aee9a1dd" />
+| Gameplay | Game over |
+| :---: | :---: |
+| <img src="screenshots/gameplay.png" width="400" alt="Gameplay: bricks across the full width, the ball, the paddle and a falling power-up"> | <img src="screenshots/game-over.png" width="400" alt="Game over screen with the results box and the new high score message"> |
 
-A fully playable Atari Breakout–style arcade game implemented in 16‑bit x86 assembly (NASM) for MS‑DOS / DOSBox.
+## Quick start
 
-This was developed as a solo university project for the course COAL (Computer Organization and Assembly Language), with the goal of practicing low‑level programming, hardware interaction, and game logic in pure assembly.
+`COAL.COM` in this repo is ready to run. Download the repo, then type this in DOSBox, using your own folder path:
 
-Features
-Classic Breakout gameplay in 80×25 text mode
-
-Brick system
-
-4 rows × 10 columns = 40 bricks per level
-
-Row‑based scoring:
-
-Top row (red): 40 points
-
-Second row (yellow): 30 points
-
-Third row (green): 20 points
-
-Bottom row (cyan): 10 points
-
-Paddle & ball
-
-Paddle controlled with LEFT/RIGHT arrow keys
-
-Ball with simple physics and bounce off walls, paddle, and bricks
-
-Level progression
-
-Ball speed increases with each completed level (difficulty ramps up)
-
-Power‑ups
-
-Randomly spawned when bricks are destroyed
-
-Types:
-
-Big Paddle – increases paddle width
-
-Double Points – score multiplier ×2
-
-Extra Life – adds one life
-
-HUD / UI
-
-Displays:
-
-SCORE
-
-LIVES
-
-LEVEL
-
-HIGH SCORE
-
-Welcome screen with title, rules, and current high score
-
-“LEVEL COMPLETE” and “GAME OVER” screens
-
-High score persistence
-
-High score stored in HISCORE.DAT as a 2‑byte binary value
-
-Loaded at startup and updated when beaten
-
-PC speaker sound effects
-
-Different tones for:
-
-Paddle hit
-
-Brick hit
-
-Life lost
-
-Power‑up collected
-
-Controls
-ENTER – Start game from welcome screen
-
-ESC – Exit game (welcome or in‑game)
-
-Left Arrow – Move paddle left
-
-Right Arrow – Move paddle right
-
-Architecture Overview
-Execution Model
-Target: 16‑bit real mode
-
-Format: .COM executable (org 0x100)
-
-Segmented memory: single code+data segment
-
-Main Flow
-_start:
-
-Load high score from HISCORE.DAT.
-
-Clear screen and display welcome screen (title, rules, high score).
-
-Wait for user:
-
-ENTER → start game
-
-ESC → exit.
-
-init_game:
-
-Initialize ball, paddle, score, lives, level, multipliers, and power‑up state.
-
-Reset all bricks.
-
-Draw initial game screen.
-
-game_loop (runs until exit):
-
-handle_input – non‑blocking keyboard handling (arrow keys, ESC).
-
-do_frame_delay – timing control via busy‑wait loop.
-
-update_powerup – move falling power‑up (if active).
-
-update_ball – move ball at controlled speed.
-
-check_game_state – detect level completion or game over.
-
-On level complete:
-
-Show “LEVEL COMPLETE”.
-
-Increase level and (up to a limit) increase ball speed.
-
-Reset bricks and continue.
-
-On game over:
-
-Compare score and high score.
-
-If beaten, update high_score and save to HISCORE.DAT.
-
-Show “GAME OVER” screen with final score and high score.
-
-Wait for any key and exit.
-
-Technical Details
-Graphics
-Mode: 80×25 text mode
-
-Video memory: segment 0xB800
-
-Each cell: 2 bytes – one for character, one for attribute (color).
-
-All drawing is done by writing directly to video memory:
-
-draw_bricks, draw_paddle, draw_ball
-
-HUD: draw_score, draw_lives, draw_level, draw_high_score
-
-Screen clears: clear_screen, clear_screen_color, clear_screen_game
-
-Input
-BIOS keyboard interrupt: INT 16h
-
-AH=01h – check key (non‑blocking)
-
-AH=00h – read key (blocking)
-
-This provides scan codes to distinguish arrows, ESC, ENTER.
-
-File I/O (High Score)
-DOS interrupt: INT 21h
-
-AH=3Dh – open file (HISCORE.DAT)
-
-AH=3Fh – read 2 bytes into high_score
-
-AH=3Ch – create file if missing
-
-AH=40h – write 2 bytes from high_score
-
-AH=3Eh – close file
-
-High score is stored as a 16‑bit word, allowing scores up to 65535.
-
-Randomness / Power‑ups
-BIOS timer: INT 1Ah / AH=00h
-
-Reads system tick count.
-
-Uses DX with bit‑masking (e.g., and dx, 0x0F) to generate simple pseudo‑random values:
-
-1/16 chance to spawn a power‑up when a brick is destroyed.
-
-Random selection of power‑up type.
-
-Sound
-PC speaker is controlled via:
-
-PIT (Programmable Interval Timer): ports 43h, 42h
-
-Speaker control: port 61h
-
-Timing: INT 15h / AH=86h for microsecond delays per sound effect.
-
-Different frequencies and durations are used for different game events.
-
-Build & Run
-Requirements
-Assembler: NASM
-
-Runtime: MS‑DOS, FreeDOS, or DOSBox
-
-Build
-bash
-nasm -f bin breakout.asm -o breakout.com
-(Replace breakout.asm with your actual filename.)
-
-Run (DOS / DOSBox)
-In DOSBox:
-
-bash
-mount c path\to\project
+```
+mount c C:\path\to\COAL-Project
 c:
-breakout.com
-Project Structure
-The main file (shown in the code above) contains:
+coal.com
+```
 
-Data definitions:
+## Controls
 
-Constants (equ) for screen size, colors, gameplay parameters
+| Key | Action |
+| --- | --- |
+| ENTER | Start the game, or play again after game over |
+| Left / Right arrow | Move the paddle |
+| ESC | Exit |
 
-Game state (ball_x, ball_y, paddle_x, score, lives, etc.)
+## Features
 
-Brick array (bricks)
+**Bricks**
+- 4 rows × 10 bricks = 40 bricks per level, across the full width of the screen
+- Points depend on the row: red 40, yellow 30, green 20, cyan 10
 
-Power‑up state (powerup_*)
+**Paddle and ball**
+- Where the ball lands on the paddle decides where it goes: the middle sends it up at the normal angle, the edges send it out wide
+- The ball gets faster with every level, up to level 5
 
-High score file name and handle
+**Power-ups** (each broken brick has a 1 in 16 chance to drop one, one at a time)
+- **Big Paddle** – paddle grows from 8 to 12 columns
+- **Double Points** – bricks are worth ×2
+- **Extra Life** – adds one life
 
-Text strings for UI
+Big Paddle and Double Points last until you lose a life or finish the level.
 
-Core routines (section .text):
+**Screens**
+- Front screen with the controls, points guide and high score
+- Score, lives, level and high score along the top during play
+- Game over screen with the final score, high score and level reached, plus a message when you set a new record
 
-_start, init_game, reset_level, game_loop
+**Also**
+- The high score is kept in `HISCORE.DAT` between games
+- PC speaker sounds for paddle hits, brick hits, losing a life and power-ups
 
-Input: handle_input
+## What's new (December 2026)
 
-Timing: do_frame_delay, delay_short
+- Redesigned front and game over screens, and ENTER to play again
+- Bricks fill the whole screen width
+- The paddle controls the ball's angle
+- Game speed follows the screen refresh, so a faster CPU setting in DOSBox no longer speeds it up
+- Fixed: every power-up turned out to be Big Paddle
+- Fixed: the paddle could not reach the last two columns on the right
+- Fixed: pressing ESC during a game lost a new high score
+- Fixed: scores above 32767 never counted as a high score
+- Fixed: several drawing glitches with the big paddle, falling power-ups and the score line
 
-Ball: update_ball, move_ball, check_wall_x, check_wall_y, check_paddle_hit, check_brick_hit, check_ball_lost
+## Build
 
-Power‑ups: try_spawn_powerup, move_powerup, activate_powerup
+You need [NASM](https://www.nasm.us/) and DOSBox (or MS-DOS / FreeDOS).
 
-Scoring & high score: get_brick_score, check_high_score, load_high_score, save_high_score
+```
+nasm -f bin coal.asm -o coal.com
+```
 
-Rendering: draw_bricks, draw_paddle, draw_ball, draw_score, draw_lives, draw_level, draw_high_score, clear_screen*
+Run it in a normal terminal if NASM is installed on your computer, or inside DOSBox if you have the DOS version of `nasm.exe` in the mounted folder.
 
-Screens: show_welcome_screen, show_level_complete, show_gameover_screen, show_new_high_score
+## How it works
 
-Sound: sound_paddle, sound_brick, sound_life_lost, sound_powerup
+### Execution model
+- 16-bit real mode, `.COM` executable (`org 0x100`)
+- A single segment for code and data
 
-Text/number output: write_string, write_number
+### Main flow
+1. `_start` sets 80×25 text mode, hides the cursor, loads the high score and shows the front screen.
+2. ENTER seeds the random numbers and calls `init_game`, which resets the ball, paddle, score, lives, level and bricks.
+3. `game_loop` repeats these steps once per screen refresh:
+   - `handle_input` – read the arrow keys and ESC without blocking
+   - `do_frame_delay` – wait for the next screen refresh
+   - `update_powerup` – move a falling power-up
+   - `update_ball` – move the ball and check for collisions
+   - `check_game_state` – detect level complete or game over
+4. The loop ends when `game_state` is no longer `STATE_PLAYING`. `STATE_REPLAY` starts a new game and `STATE_EXIT` returns to DOS.
 
-Educational Focus
-This project was created as a solo COAL (Computer Organization and Assembly Language) assignment, focusing on:
+### Graphics
+- Everything is written directly to text mode video memory at segment `0xB800`. Each cell is 2 bytes: a character and a color attribute.
+- The big letters are stored as bitmaps, one bit per column, and drawn with full block characters.
+- Each brick is 7 full blocks and 1 half block, which leaves a thin gap between bricks.
 
-Understanding CPU registers, memory, and stacks in real mode
+### Timing
+- `wait_frames` polls VGA port `3DAh` for the vertical retrace, about 70 times a second, so the game does not speed up on a faster CPU.
 
-Using BIOS and DOS interrupts directly
+### Ball and paddle
+- The paddle is split into quarters. A small table, `ball_angles`, gives the horizontal speed for each one: -2, -1, 1 or 2 columns per step.
 
-Working with hardware (PC speaker, timer, text mode video memory)
+### Input
+- BIOS keyboard interrupt `INT 16h`: `AH=01h` checks for a key without blocking, and `AH=00h` reads it. Scan codes identify the arrows, ENTER and ESC.
 
-Implementing a complete game loop in pure assembly
+### High score file
+- DOS interrupt `INT 21h`: `3Dh` open, `3Ch` create, `3Fh` read, `40h` write, `3Eh` close.
+- `HISCORE.DAT` holds one 16-bit number, so the highest possible score is 65535. Delete the file to reset the high score.
 
-Managing state, collisions, scoring, and persistence manually
+### Random power-ups
+- `random` is a 16-bit linear congruential generator. It is seeded from the BIOS timer (`INT 1Ah`) at the moment you press ENTER.
 
+### Sound
+- Tones come from the PC speaker through the timer chip (ports `42h` and `43h`) and the speaker control port `61h`. `INT 15h / AH=86h` sets how long each one lasts.
+
+## Project structure
+
+| File | What it is |
+| --- | --- |
+| `coal.asm` | Full source code |
+| `COAL.COM` | The game, ready to run |
+| `HISCORE.DAT` | Saved high score |
+| `screenshots/` | Pictures used in this README |
+
+Main routines in `coal.asm`:
+
+| Part | Routines |
+| --- | --- |
+| Game flow | `_start`, `init_game`, `reset_level`, `game_loop`, `check_game_state` |
+| Input and timing | `handle_input`, `do_frame_delay`, `wait_frames` |
+| Ball | `update_ball`, `move_ball`, `check_wall_x`, `check_wall_y`, `check_paddle_hit`, `check_brick_hit`, `check_ball_lost` |
+| Power-ups | `try_spawn_powerup`, `random`, `move_powerup`, `activate_powerup` |
+| Score | `get_brick_score`, `check_high_score`, `load_high_score`, `save_high_score` |
+| Drawing | `draw_bricks`, `draw_paddle`, `draw_ball`, `draw_score`, `draw_lives`, `draw_level`, `draw_high_score` |
+| Screens | `show_welcome_screen`, `show_level_complete`, `show_gameover_screen`, `show_new_high_score` |
+| Screen building blocks | `draw_big_text`, `draw_box`, `draw_brick_strip`, `draw_text_list`, `write_string`, `write_number` |
+| Sound | `sound_paddle`, `sound_brick`, `sound_life_lost`, `sound_powerup` |
+
+## Educational focus
+
+This project was created for COAL (Computer Organization and Assembly Language) to practice:
+
+- Using CPU registers, memory and the stack in real mode
+- Calling BIOS and DOS interrupts directly
+- Working with hardware: PC speaker, timer and text mode video memory
+- Building a complete game loop in pure assembly
+- Managing state, collisions, scoring and saved data by hand
